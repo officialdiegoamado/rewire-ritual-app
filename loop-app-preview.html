@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Loop — a five-step ritual for turning goals into felt belief</title>
+
+<!-- PWA -->
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1B1B18">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Loop">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,450&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#FAFAF7;
+    --ink:#1B1B18;
+    --muted:#8C887E;
+    --faint:#D8D4C8;
+    --card:#FFFFFF;
+    --accent:#3E4A5C;      /* quiet slate — used sparingly */
+    --accent-soft:#EDF0F2;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    padding:64px 20px 90px;
+  }
+  .stage{
+    width:100%;
+    max-width:420px;
+  }
+
+  /* ---------- top bar ---------- */
+  .topbar{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    margin-bottom:40px;
+  }
+  .brand{
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--muted);
+  }
+  .brand b{color:var(--ink); font-weight:500;}
+  .step-count{
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;
+    color:var(--muted);
+    letter-spacing:0.04em;
+  }
+
+  /* ---------- progress ---------- */
+  .progress-wrap{margin-bottom:48px;}
+  .progress-track{
+    position:relative;
+    height:1px;
+    background:var(--faint);
+    margin-bottom:12px;
+  }
+  .progress-fill{
+    position:absolute;
+    top:0; left:0;
+    height:1px;
+    background:var(--ink);
+    transition:width .5s cubic-bezier(.65,0,.35,1);
+  }
+  .progress-labels{
+    display:flex;
+    justify-content:space-between;
+  }
+  .progress-labels span{
+    font-family:'JetBrains Mono',monospace;
+    font-size:10px;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    color:var(--faint);
+    transition:color .3s ease;
+  }
+  .progress-labels span.active{color:var(--ink);}
+  .progress-labels span.done{color:var(--muted);}
+
+  /* ---------- card ---------- */
+  .card{
+    padding:0;
+    min-height:380px;
+    display:flex;
+    flex-direction:column;
+  }
+  .eyebrow{
+    font-family:'JetBrains Mono',monospace;
+    font-size:10.5px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--muted);
+    margin-bottom:14px;
+  }
+  h1{
+    font-family:'Fraunces',serif;
+    font-weight:450;
+    font-size:30px;
+    line-height:1.2;
+    letter-spacing:-0.01em;
+    margin:0 0 12px;
+    color:var(--ink);
+  }
+  .sub{
+    font-size:14px;
+    line-height:1.6;
+    color:var(--muted);
+    margin:0 0 36px;
+    max-width:34ch;
+  }
+  .step-body{flex:1;}
+
+  /* step 1 */
+  textarea.goal-input{
+    width:100%;
+    border:none;
+    border-bottom:1px solid var(--ink);
+    background:transparent;
+    font-family:'Fraunces',serif;
+    font-style:italic;
+    font-size:19px;
+    color:var(--ink);
+    padding:6px 0 14px;
+    resize:none;
+    outline:none;
+    min-height:64px;
+  }
+  textarea.goal-input::placeholder{color:var(--faint);}
+
+  /* chips */
+  .chip-row{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:22px;}
+  .chip{
+    font-family:'Inter',sans-serif;
+    font-size:13px;
+    padding:8px 15px;
+    border-radius:999px;
+    border:1px solid var(--faint);
+    background:transparent;
+    color:var(--ink);
+    cursor:pointer;
+    transition:all .15s ease;
+    user-select:none;
+  }
+  .chip:hover{border-color:var(--ink);}
+  .chip.on{
+    background:var(--ink);
+    border-color:var(--ink);
+    color:var(--bg);
+  }
+  .add-row{
+    display:flex;
+    gap:8px;
+    margin-top:2px;
+  }
+  .add-row input{
+    flex:1;
+    border:none;
+    border-bottom:1px solid var(--faint);
+    padding:8px 2px;
+    font-family:'Inter',sans-serif;
+    font-size:13.5px;
+    background:transparent;
+    outline:none;
+    color:var(--ink);
+  }
+  .add-row input:focus{border-bottom-color:var(--ink);}
+  .add-btn{
+    border:none;
+    border-bottom:1px solid transparent;
+    padding:8px 2px;
+    background:transparent;
+    color:var(--muted);
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;
+    letter-spacing:.06em;
+    text-transform:uppercase;
+    cursor:pointer;
+  }
+  .add-btn:hover{color:var(--ink); border-bottom-color:var(--ink);}
+
+  /* step 3 textarea */
+  textarea.why-input{
+    width:100%;
+    border:1px solid var(--faint);
+    border-radius:4px;
+    background:transparent;
+    font-family:'Inter',sans-serif;
+    font-size:14.5px;
+    line-height:1.6;
+    color:var(--ink);
+    padding:14px 16px;
+    outline:none;
+    resize:none;
+    min-height:120px;
+  }
+  textarea.why-input:focus{border-color:var(--ink);}
+
+  /* actions list */
+  .action-list{display:flex; flex-direction:column; margin-bottom:16px;}
+  .action-item{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    border-bottom:1px solid var(--faint);
+    padding:15px 0;
+    cursor:pointer;
+    transition:opacity .15s ease;
+  }
+  .action-item:first-child{border-top:1px solid var(--faint);}
+  .tick{
+    width:16px; height:16px;
+    border-radius:50%;
+    border:1px solid var(--faint);
+    flex-shrink:0;
+    display:flex;align-items:center;justify-content:center;
+    background:transparent;
+    transition:all .15s ease;
+  }
+  .action-item.checked .tick{background:var(--ink); border-color:var(--ink);}
+  .tick svg{width:9px;height:9px; display:none;}
+  .action-item.checked .tick svg{display:block;}
+  .action-item span.txt{font-size:13.5px; line-height:1.45;}
+  .action-item.checked span.txt{color:var(--muted); text-decoration:line-through;}
+
+  /* summary / brain note */
+  .note{
+    border:1px solid var(--faint);
+    border-radius:4px;
+    padding:26px 24px 22px;
+    font-size:13.5px;
+    line-height:1.6;
+  }
+  .note .label{
+    font-family:'JetBrains Mono',monospace;
+    font-size:10px;
+    letter-spacing:.1em;
+    text-transform:uppercase;
+    color:var(--muted);
+    margin:18px 0 6px;
+  }
+  .note .label:first-child{margin-top:0;}
+  .note .goal-line{
+    font-family:'Fraunces',serif;
+    font-style:italic;
+    font-size:17px;
+  }
+  .note .chips-mini{display:flex; flex-wrap:wrap; gap:6px;}
+  .chip-mini{
+    border:1px solid var(--faint);
+    color:var(--ink);
+    font-size:11.5px;
+    padding:4px 12px;
+    border-radius:999px;
+  }
+  .note ul{margin:4px 0 0; padding-left:16px;}
+  .note li{margin-bottom:4px;}
+
+  /* nav */
+  .nav{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-top:36px;
+    gap:12px;
+  }
+  .nav-btns{display:flex; align-items:center; gap:18px; margin-left:auto;}
+  button.nav-btn{
+    font-family:'Inter',sans-serif;
+    font-weight:500;
+    font-size:13.5px;
+    cursor:pointer;
+    transition:opacity .12s ease;
+    background:transparent;
+    border:none;
+  }
+  .btn-back{color:var(--muted); padding:8px 0;}
+  .btn-back:hover{color:var(--ink);}
+  .btn-primary{
+    color:var(--bg);
+    background:var(--ink);
+    padding:11px 22px;
+    border-radius:999px;
+  }
+  .btn-primary:hover{opacity:0.85;}
+  .btn-primary:disabled{opacity:0.28; cursor:not-allowed;}
+  .btn-primary.accent{background:var(--accent);}
+
+  .footer-note{
+    text-align:center;
+    margin-top:36px;
+    font-family:'JetBrains Mono',monospace;
+    font-size:10px;
+    color:var(--faint);
+    letter-spacing:.05em;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important;}
+  }
+</style>
+</head>
+<body>
+
+<div class="stage">
+  <div class="topbar">
+    <div class="brand"><b>loop</b> · rewire ritual</div>
+    <div class="step-count" id="stepCount">01 / 05</div>
+  </div>
+
+  <div class="progress-wrap">
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill" style="width:12.5%"></div>
+    </div>
+    <div class="progress-labels">
+      <span id="lbl-goal">goal</span>
+      <span id="lbl-feel">feel</span>
+      <span id="lbl-believe">believe</span>
+      <span id="lbl-act">act</span>
+    </div>
+  </div>
+
+  <div class="card" id="card">
+    <!-- injected per step -->
+  </div>
+
+  <div class="footer-note" id="footerNote">these aren't tasks — they're rehearsals of a feeling</div>
+</div>
+
+<script>
+(function(){
+  const STORAGE_KEY = "loop-ritual-state-v1";
+
+  const defaultState = {
+    step: 1,
+    goal: "",
+    feelings: [],
+    why: "",
+    actions: [
+      {id:1, text:"Do one thing today exactly the way you did it yesterday, on purpose", done:false},
+      {id:2, text:"Say the goal out loud once before you check your phone", done:false},
+      {id:3, text:"Notice one moment today that already feels like the goal", done:false},
+    ],
+  };
+
+  function loadState(){
+    try{
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if(!raw) return structuredClone(defaultState);
+      const parsed = JSON.parse(raw);
+      return Object.assign(structuredClone(defaultState), parsed);
+    }catch(e){
+      return structuredClone(defaultState);
+    }
+  }
+
+  function saveState(){
+    try{
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }catch(e){ /* storage unavailable — app still works, just won't persist */ }
+  }
+
+  const state = loadState();
+  let actionIdSeq = (state.actions.reduce((max,a)=>Math.max(max,a.id),0)) + 1;
+
+  const suggestedFeelings = ["clarity","self-trust","calm","secure","accomplished","free"];
+
+  const stepMeta = {
+    1: {label:"goal",    fill:12.5},
+    2: {label:"feel",    fill:37.5},
+    3: {label:"believe", fill:62.5},
+    4: {label:"act",     fill:87.5},
+    5: {label:"believe", fill:100},
+  };
+
+  function updateProgress(){
+    const meta = stepMeta[state.step];
+    document.getElementById("progressFill").style.width = meta.fill + "%";
+    const order = ["goal","feel","believe","act"];
+    const activeIndex = order.indexOf(meta.label);
+    order.forEach((k,i)=>{
+      const el = document.getElementById("lbl-"+k);
+      el.classList.toggle("active", k===meta.label);
+      el.classList.toggle("done", i<activeIndex);
+    });
+  }
+
+  function setStep(n){
+    state.step = Math.max(1, Math.min(5, n));
+    render();
+  }
+
+  function toggleFeeling(f){
+    const i = state.feelings.indexOf(f);
+    if(i>-1) state.feelings.splice(i,1); else state.feelings.push(f);
+    render();
+  }
+
+  function addCustomFeeling(){
+    const input = document.getElementById("customFeelingInput");
+    const val = input.value.trim();
+    if(val && !state.feelings.includes(val)){
+      state.feelings.push(val);
+    }
+    input.value = "";
+    render();
+  }
+
+  function toggleAction(id){
+    const a = state.actions.find(a=>a.id===id);
+    if(a) a.done = !a.done;
+    render();
+  }
+
+  function addCustomAction(){
+    const input = document.getElementById("customActionInput");
+    const val = input.value.trim();
+    if(val){
+      state.actions.push({id:actionIdSeq++, text:val, done:false});
+      input.value="";
+    }
+    render();
+  }
+
+  function canAdvance(){
+    if(state.step===1) return state.goal.trim().length>0;
+    if(state.step===2) return state.feelings.length>0;
+    return true;
+  }
+
+  function downloadNote(){
+    const lines = [
+      "BRAIN NOTE",
+      new Date().toLocaleDateString(undefined,{month:'short', day:'numeric', year:'numeric'}),
+      "",
+      "What I want",
+      state.goal || "—",
+      "",
+      "Feelings behind it",
+      state.feelings.join(", ") || "—",
+      "",
+      "Why I deserve to feel this way",
+      state.why || "—",
+      "",
+      "Actions — tiny rehearsals of the feeling",
+      ...state.actions.map(a => "- " + a.text)
+    ];
+    const blob = new Blob([lines.join("\n")], {type:"text/plain"});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "brain-note.txt";
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function render(){
+    saveState();
+    updateProgress();
+    document.getElementById("stepCount").textContent = "0"+state.step+" / 05";
+
+    const card = document.getElementById("card");
+    let html = "";
+
+    if(state.step===1){
+      html = `
+        <div class="eyebrow">step one</div>
+        <h1>Start with one goal.</h1>
+        <p class="sub">Not the five-year plan. The one thing that's actually on your mind right now.</p>
+        <div class="step-body">
+          <textarea class="goal-input" id="goalInput" placeholder="I want to…">${state.goal}</textarea>
+        </div>
+      `;
+    } else if(state.step===2){
+      const all = Array.from(new Set([...suggestedFeelings, ...state.feelings]));
+      html = `
+        <div class="eyebrow">step two</div>
+        <h1>What feeling is underneath it?</h1>
+        <p class="sub">Goals are a proxy. Your brain is chasing a feeling — name the ones that feel true.</p>
+        <div class="step-body">
+          <div class="chip-row">
+            ${all.map(f => `<div class="chip ${state.feelings.includes(f)?'on':''}" data-feeling="${f}">${f}</div>`).join("")}
+          </div>
+          <div class="add-row">
+            <input id="customFeelingInput" type="text" placeholder="add your own feeling…" />
+            <button class="add-btn" id="addFeelingBtn">add</button>
+          </div>
+        </div>
+      `;
+    } else if(state.step===3){
+      html = `
+        <div class="eyebrow">step three</div>
+        <h1>Why do you deserve this?</h1>
+        <p class="sub">One honest line is enough. This is the belief the rest of the ritual rehearses.</p>
+        <div class="step-body">
+          <textarea class="why-input" id="whyInput" placeholder="Because…">${state.why}</textarea>
+        </div>
+      `;
+    } else if(state.step===4){
+      html = `
+        <div class="eyebrow">step four</div>
+        <h1>Rehearse the feeling.</h1>
+        <p class="sub">These aren't tasks. They're small, repeatable actions that let the feeling arrive on schedule.</p>
+        <div class="step-body">
+          <div class="action-list">
+            ${state.actions.map(a => `
+              <div class="action-item ${a.done?'checked':''}" data-action="${a.id}">
+                <div class="tick"><svg viewBox="0 0 24 24" fill="none"><path d="M5 12l5 5L19 8" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+                <span class="txt">${a.text}</span>
+              </div>
+            `).join("")}
+          </div>
+          <div class="add-row">
+            <input id="customActionInput" type="text" placeholder="add your own rehearsal…" />
+            <button class="add-btn" id="addActionBtn">add</button>
+          </div>
+        </div>
+      `;
+    } else if(state.step===5){
+      html = `
+        <div class="eyebrow">step five</div>
+        <h1>Your rewired thoughts.</h1>
+        <p class="sub">A page to keep. Read it again tomorrow morning, before anything else gets in.</p>
+        <div class="step-body">
+          <div class="note">
+            <div class="label">what I want</div>
+            <div class="goal-line">${state.goal || "—"}</div>
+            <div class="label">feelings behind it</div>
+            <div class="chips-mini">${state.feelings.map(f=>`<span class="chip-mini">${f}</span>`).join("") || "—"}</div>
+            <div class="label">why I deserve to feel this way</div>
+            <div>${state.why || "—"}</div>
+            <div class="label">actions — tiny rehearsals</div>
+            <ul>${state.actions.map(a=>`<li>${a.text}</li>`).join("")}</ul>
+          </div>
+        </div>
+      `;
+    }
+
+    if(state.step===5){
+      html += `<div style="margin-top:18px;"><button class="nav-btn btn-back" id="resetBtn" style="padding:0;">Start a new ritual</button></div>`;
+    }
+
+    html += `
+      <div class="nav">
+        ${state.step>1 ? `<button class="nav-btn btn-back" id="backBtn">Back</button>` : `<span></span>`}
+        <div class="nav-btns">
+          ${state.step<5
+            ? `<button class="nav-btn btn-primary" id="nextBtn" ${canAdvance()?"":"disabled"}>Continue</button>`
+            : `<button class="nav-btn btn-primary accent" id="saveBtn">Save note</button>`}
+        </div>
+      </div>
+    `;
+
+    card.innerHTML = html;
+    wireEvents();
+  }
+
+  function wireEvents(){
+    const goalInput = document.getElementById("goalInput");
+    if(goalInput){
+      goalInput.addEventListener("input", e=>{ state.goal = e.target.value; syncNextState(); saveState(); });
+    }
+    const whyInput = document.getElementById("whyInput");
+    if(whyInput){
+      whyInput.addEventListener("input", e=>{ state.why = e.target.value; saveState(); });
+    }
+    document.querySelectorAll("[data-feeling]").forEach(el=>{
+      el.addEventListener("click", ()=> toggleFeeling(el.getAttribute("data-feeling")));
+    });
+    const addFeelingBtn = document.getElementById("addFeelingBtn");
+    if(addFeelingBtn) addFeelingBtn.addEventListener("click", addCustomFeeling);
+    const customFeelingInput = document.getElementById("customFeelingInput");
+    if(customFeelingInput) customFeelingInput.addEventListener("keydown", e=>{ if(e.key==="Enter"){ e.preventDefault(); addCustomFeeling(); }});
+
+    document.querySelectorAll("[data-action]").forEach(el=>{
+      el.addEventListener("click", ()=> toggleAction(Number(el.getAttribute("data-action"))));
+    });
+    const addActionBtn = document.getElementById("addActionBtn");
+    if(addActionBtn) addActionBtn.addEventListener("click", addCustomAction);
+    const customActionInput = document.getElementById("customActionInput");
+    if(customActionInput) customActionInput.addEventListener("keydown", e=>{ if(e.key==="Enter"){ e.preventDefault(); addCustomAction(); }});
+
+    const backBtn = document.getElementById("backBtn");
+    if(backBtn) backBtn.addEventListener("click", ()=> setStep(state.step-1));
+    const nextBtn = document.getElementById("nextBtn");
+    if(nextBtn) nextBtn.addEventListener("click", ()=> { if(canAdvance()) setStep(state.step+1); });
+    const saveBtn = document.getElementById("saveBtn");
+    if(saveBtn) saveBtn.addEventListener("click", downloadNote);
+    const resetBtn = document.getElementById("resetBtn");
+    if(resetBtn) resetBtn.addEventListener("click", ()=>{
+      Object.assign(state, structuredClone(defaultState));
+      actionIdSeq = state.actions.reduce((max,a)=>Math.max(max,a.id),0) + 1;
+      setStep(1);
+    });
+  }
+
+  function syncNextState(){
+    const nextBtn = document.getElementById("nextBtn");
+    if(nextBtn) nextBtn.disabled = !canAdvance();
+  }
+
+  render();
+
+  if("serviceWorker" in navigator){
+    window.addEventListener("load", ()=>{
+      navigator.serviceWorker.register("sw.js").catch(()=>{ /* offline support unavailable */ });
+    });
+  }
+})();
+</script>
+
+</body>
+</html>
